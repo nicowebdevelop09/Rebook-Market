@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "988563541301",
+    "project_id": "rebook-market2027",
+    "storage_bucket": "rebook-market2027.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:988563541301:android:bdd82dd0f57a0c36b9d07c",
+        "android_client_info": {
+          "package_name": "com.rebookmarket"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "988563541301-4hui8m7gdmjv72oovl45b0ecl07qd88l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCtymtwjD9WbG1WrxEIEltoYECVgZqZYDU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "988563541301-4hui8m7gdmjv72oovl45b0ecl07qd88l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
