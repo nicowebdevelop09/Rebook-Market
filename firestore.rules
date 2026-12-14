@@ -1,0 +1,179 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(uid) {
+      return isSignedIn() && request.auth.uid == uid;
+    }
+
+    function isAdmin() {
+      return isSignedIn() && (
+        request.auth.token.admin == true ||
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
+      );
+    }
+
+    function hasActiveProSubscription(uid) {
+      return exists(/databases/$(database)/documents/subscriptions/$(uid)) &&
+        get(/databases/$(database)/documents/subscriptions/$(uid)).data.status == 'active' &&
+        get(/databases/$(database)/documents/subscriptions/$(uid)).data.plan in ['pro_private', 'pro_company'];
+    }
+
+    function isListingOwner(data) {
+      return isSignedIn() && (
+        data.userId == request.auth.uid ||
+        data.sellerId == request.auth.uid
+      );
+    }
+
+    // 1. USERS COLLECTION (Private & Company sensitive PII protected)
+    match /users/{userId} {
+      // Owner and Admins can read full private/company document (CF, P.IVA, SDI, birthDate, phone, email).
+      // Public seller cards should read from public_profiles or listings denormalized seller snapshot.
+      allow read: if isOwner(userId) || isAdmin();
+
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && request.resource.data.role in ['private', 'company']
+        && request.resource.data.gdprAccepted == true
+        && request.resource.data.termsAccepted == true
+        && request.resource.data.isAdmin == false
+        && (
+          (request.resource.data.role == 'private'
+            && request.resource.data.firstName is string
+            && request.resource.data.lastName is string
+            && request.resource.data.taxCode is string)
+          ||
+          (request.resource.data.role == 'company'
+            && request.resource.data.companyName is string
+            && request.resource.data.vatNumber is string
+            && request.resource.data.sdiCode is string)
+        );
+
+      allow update: if (isOwner(userId)
+        && request.resource.data.role == resource.data.role
+        && request.resource.data.isAdmin == resource.data.isAdmin
+        && request.resource.data.verifiedCompany == resource.data.verifiedCompany)
+        || isAdmin();
+
+      allow delete: if isAdmin();
+    }
+
+    // Public safe seller summary (no CF, no P.IVA/SDI, no birthDate)
+    match /public_profiles/{userId} {
+      allow read: if true;
+      allow write: if isOwner(userId) || isAdmin();
+    }
+
+    // 2. BOOKS CATALOG (ISBN master reference & pricing baseline)
+    match /books_catalog/{isbn} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 3. LISTINGS
+    match /listings/{listingId} {
+      allow read: if resource.data.status in ['active', 'available']
+        || isListingOwner(resource.data)
+        || isAdmin();
+
+      allow create: if isSignedIn()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.sellerId == request.auth.uid
+        && request.resource.data.price is number
+        && request.resource.data.price > 0
+        && request.resource.data.condition in ['new', 'used']
+        && request.resource.data.status in ['active', 'available']
+        && (!request.resource.data.featured || hasActiveProSubscription(request.auth.uid) || isAdmin());
+
+      allow update: if isAdmin() || (
+        isListingOwner(resource.data)
+        && (!('userId' in resource.data) || request.resource.data.userId == resource.data.userId)
+        && request.resource.data.sellerId == resource.data.sellerId
+        && (!request.resource.data.featured || resource.data.featured || hasActiveProSubscription(request.auth.uid))
+      );
+
+      allow delete: if isAdmin() || isListingOwner(resource.data);
+    }
+
+    // 4. CHATS & REAL-TIME MESSAGES
+    match /chats/{chatId} {
+      allow read: if isSignedIn() && request.auth.uid in resource.data.participants;
+      allow create: if isSignedIn() && request.auth.uid in request.resource.data.participants;
+      allow update: if isSignedIn() && request.auth.uid in resource.data.participants;
+
+      match /messages/{messageId} {
+        allow read: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants;
+        allow create: if isSignedIn()
+          && request.auth.uid in get(/databases/$(database)/documents/chats/$(chatId)).data.participants
+          && request.resource.data.senderId == request.auth.uid;
+      }
+    }
+
+    // 5. ORDERS & ESCROW TRANSACTIONS
+    match /orders/{orderId} {
+      allow read: if isSignedIn() && (
+        resource.data.buyerId == request.auth.uid ||
+        resource.data.sellerId == request.auth.uid ||
+        isAdmin()
+      );
+
+      // Clients create orders with fee verified against platform_settings; Cloud Functions lock Stripe Connect split
+      allow create: if isSignedIn()
+        && request.resource.data.buyerId == request.auth.uid
+        && request.resource.data.buyerId != request.resource.data.sellerId
+        && request.resource.data.platformFeePercent == get(/databases/$(database)/documents/platform_settings/global).data.commissionPercent;
+
+      allow update: if isAdmin() || (
+        isSignedIn() && (
+          resource.data.sellerId == request.auth.uid ||
+          resource.data.buyerId == request.auth.uid
+        ) && request.resource.data.platformFeeAmount == resource.data.platformFeeAmount
+          && request.resource.data.totalAmount == resource.data.totalAmount
+      );
+    }
+
+    // 6. REVIEWS (1-5 stars post-transaction)
+    match /reviews/{reviewId} {
+      allow read: if true;
+      allow create: if isSignedIn()
+        && request.resource.data.reviewerId == request.auth.uid
+        && request.resource.data.reviewerId != request.resource.data.sellerId
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && exists(/databases/$(database)/documents/orders/$(request.resource.data.orderId))
+        && get(/databases/$(database)/documents/orders/$(request.resource.data.orderId)).data.buyerId == request.auth.uid;
+      allow update, delete: if isAdmin();
+    }
+
+    // 7. SUBSCRIPTIONS
+    match /subscriptions/{userId} {
+      allow read: if isOwner(userId) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // 8. PLATFORM SETTINGS (Admin Commission %, Shipping Rates, Sponsored Config)
+    match /platform_settings/{docId} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // 9. FAVORITES / PRICE ALERTS & IN-APP NOTIFICATIONS
+    match /favorites/{favId} {
+      allow read, write: if isSignedIn() && (
+        (resource == null && request.resource.data.userId == request.auth.uid) ||
+        resource.data.userId == request.auth.uid
+      );
+    }
+
+    match /notifications/{notifId} {
+      allow read, update: if isSignedIn() && resource.data.userId == request.auth.uid;
+      allow create: if isAdmin();
+    }
+  }
+}
