@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ReBook Market</string>
+    <string name="title_activity_main">ReBook Market</string>
+    <string name="package_name">com.rebookmarket</string>
+    <string name="custom_url_scheme">com.rebookmarket</string>
+</resources>
