@@ -1,7 +1,7 @@
 import { initializeApp, getApps, FirebaseApp } from 'firebase/app';
 import { getAnalytics, isSupported, Analytics } from 'firebase/analytics';
 import { getAuth, GoogleAuthProvider, Auth } from 'firebase/auth';
-import { getFirestore, Firestore } from 'firebase/firestore';
+import { getFirestore, initializeFirestore, Firestore } from 'firebase/firestore';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
 
 const firebaseConfig = {
@@ -31,7 +31,15 @@ export const COOKIE_CONSENT_KEY = 'rebook_cookie_consent_v1';
 const app: FirebaseApp =
   getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
 const auth: Auth = getAuth(app);
-const db: Firestore = getFirestore(app);
+// Nella WebView Android il canale WebSocket di Firestore può bloccarsi:
+// il rilevamento automatico del long polling evita che i dati non si carichino.
+let dbInstance: Firestore;
+try {
+  dbInstance = initializeFirestore(app, { experimentalAutoDetectLongPolling: true });
+} catch {
+  dbInstance = getFirestore(app);
+}
+const db: Firestore = dbInstance;
 const storage: FirebaseStorage = getStorage(app);
 const googleProvider: GoogleAuthProvider = new GoogleAuthProvider();
 

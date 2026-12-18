@@ -116,3 +116,142 @@
     padding: 0 !important;
   }
 }
+
+/* ==========================================================
+   v1.3 — Rifinitura estetica (solo CSS, nessun componente toccato)
+   ========================================================== */
+
+:root {
+  --rb-brand: 255, 79, 56;
+  --rb-shadow-sm: 0 1px 2px rgba(28, 25, 23, 0.05), 0 1px 3px rgba(28, 25, 23, 0.04);
+  --rb-shadow-md: 0 2px 4px rgba(28, 25, 23, 0.04), 0 8px 20px -6px rgba(28, 25, 23, 0.1);
+  --rb-shadow-lg: 0 4px 8px rgba(28, 25, 23, 0.05), 0 22px 44px -14px rgba(28, 25, 23, 0.2);
+  color-scheme: light;
+}
+.dark {
+  --rb-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --rb-shadow-md: 0 2px 4px rgba(0, 0, 0, 0.35), 0 10px 24px -8px rgba(0, 0, 0, 0.6);
+  --rb-shadow-lg: 0 6px 12px rgba(0, 0, 0, 0.4), 0 26px 48px -14px rgba(0, 0, 0, 0.75);
+  color-scheme: dark;
+}
+
+/* Sfondo: alone caldo molto leggero, fisso (non scorre, non pesa) */
+body {
+  background-image:
+    radial-gradient(60rem 28rem at 12% -8%, rgba(var(--rb-brand), 0.07), transparent 60%),
+    radial-gradient(48rem 24rem at 100% 0%, rgba(251, 191, 36, 0.06), transparent 55%);
+  background-attachment: fixed;
+  background-repeat: no-repeat;
+}
+.dark body {
+  background-image:
+    radial-gradient(60rem 28rem at 12% -8%, rgba(var(--rb-brand), 0.13), transparent 60%),
+    radial-gradient(48rem 24rem at 100% 0%, rgba(99, 102, 241, 0.08), transparent 55%);
+}
+
+/* Selezione testo e barra di scorrimento */
+::selection {
+  background: rgba(var(--rb-brand), 0.22);
+  color: inherit;
+}
+* {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(120, 113, 108, 0.35) transparent;
+}
+
+/* Tipografia più curata */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+  letter-spacing: -0.02em;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Card: ombra a due strati e sollevamento morbido */
+.rounded-2xl.border,
+.rounded-3xl.border {
+  box-shadow: var(--rb-shadow-sm);
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 260ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 200ms ease;
+}
+.rounded-2xl.border.group:hover,
+.rounded-3xl.border.group:hover {
+  box-shadow: var(--rb-shadow-lg);
+  border-color: rgba(var(--rb-brand), 0.35);
+}
+
+/* Pulsanti principali: riflesso sottile + alone colorato */
+.bg-brand-500 {
+  background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0) 60%);
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset,
+    0 8px 18px -8px rgba(var(--rb-brand), 0.65);
+}
+button.bg-brand-500:hover,
+a.bg-brand-500:hover {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.3) inset,
+    0 12px 24px -8px rgba(var(--rb-brand), 0.75);
+}
+button:active:not(:disabled) {
+  transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Campi di input: anello di focus morbido */
+input:not([type='checkbox']):not([type='radio']):focus,
+textarea:focus,
+select:focus {
+  border-color: rgba(var(--rb-brand), 0.6);
+  box-shadow: 0 0 0 4px rgba(var(--rb-brand), 0.14);
+  outline: none;
+}
+
+/* Finestre modali: sfondo sfocato */
+.fixed.inset-0[class*='bg-black/'],
+.fixed.inset-0[class*='bg-slate-900/'],
+.fixed.inset-0[class*='bg-stone-900/'] {
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+
+/* Segnaposto di caricamento: onda luminosa al posto del lampeggio */
+@keyframes rb-shimmer {
+  100% {
+    transform: translateX(100%);
+  }
+}
+.animate-pulse {
+  animation: none !important;
+  position: relative;
+  overflow: hidden;
+}
+.animate-pulse::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: rb-shimmer 1.5s ease-in-out infinite;
+}
+.dark .animate-pulse::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.07), transparent);
+}
+
+/* Immagini: apparizione morbida */
+img {
+  transition: opacity 300ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-pulse::after {
+    animation: none;
+    display: none;
+  }
+  .rounded-2xl.border,
+  .rounded-3xl.border {
+    transition: none;
+  }
+}

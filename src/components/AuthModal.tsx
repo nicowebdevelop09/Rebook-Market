@@ -11,8 +11,40 @@ import {
   User,
   X,
 } from 'lucide-react';
+import { Capacitor } from '@capacitor/core';
 import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
+
+
+const isNativeApp = Capacitor.isNativePlatform();
+
+const friendlyAuthError = (err: unknown): string => {
+  const code = (err as { code?: string })?.code || '';
+  const map: Record<string, string> = {
+    'auth/invalid-credential': 'Email o password non corretti.',
+    'auth/wrong-password': 'Email o password non corretti.',
+    'auth/user-not-found': 'Nessun account con questa email.',
+    'auth/email-already-in-use': 'Esiste già un account con questa email.',
+    'auth/weak-password': 'Password troppo debole (minimo 6 caratteri).',
+    'auth/invalid-email': 'Email non valida.',
+    'auth/network-request-failed': 'Connessione assente o bloccata. Controlla internet e riprova.',
+    'auth/too-many-requests': 'Troppi tentativi. Riprova tra qualche minuto.',
+    'auth/api-key-not-valid.-please-pass-a-valid-api-key.':
+      'Chiave API Firebase non valida o con restrizioni errate (codice: api-key).',
+    'auth/invalid-api-key': 'Chiave API Firebase non valida (codice: invalid-api-key).',
+    'auth/requests-from-referer-https://localhost-are-blocked.':
+      'La chiave API blocca le richieste dall\'app: aggiungi https://localhost/* tra i referrer consentiti.',
+    'auth/operation-not-allowed': 'Metodo di accesso non abilitato nella console Firebase.',
+    'auth/operation-not-supported-in-this-environment':
+      'Accesso con Google non supportato in questa app: usa email e password.',
+    'auth/popup-closed-by-user': 'Accesso annullato.',
+    'auth/unauthorized-domain': 'Dominio non autorizzato in Firebase Authentication.',
+    'permission-denied': 'Permessi Firestore insufficienti (controlla le regole).',
+  };
+  if (map[code]) return map[code];
+  const msg = err instanceof Error ? err.message : 'Errore imprevisto';
+  return code ? `${msg} [${code}]` : msg;
+};
 
 export const AuthModal: React.FC = () => {
   const {
@@ -149,7 +181,7 @@ export const AuthModal: React.FC = () => {
         });
       }
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Errore imprevisto');
+      setError(friendlyAuthError(err));
     } finally {
       setLoading(false);
     }
@@ -204,17 +236,26 @@ export const AuthModal: React.FC = () => {
           </button>
         </div>
 
-        {/* Google Sign-In */}
-        <button
-          type="button"
-          onClick={loginWithGoogle}
-          className="mb-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
-        >
-          <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold text-brand-600">
-            G
-          </span>
-          Continua con Google (Firebase Auth)
-        </button>
+        {/* Google Sign-In (solo web: il popup non funziona nella WebView Android) */}
+        {!isNativeApp && (
+          <button
+            type="button"
+            onClick={async () => {
+              setError(null);
+              try {
+                await loginWithGoogle();
+              } catch (err) {
+                setError(friendlyAuthError(err));
+              }
+            }}
+            className="mb-5 flex w-full items-center justify-center gap-2.5 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-slate-800 transition hover:bg-slate-50"
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold text-brand-600">
+              G
+            </span>
+            Continua con Google (Firebase Auth)
+          </button>
+        )}
 
         {error && (
           <div className="mb-4 flex items-start gap-2 rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
