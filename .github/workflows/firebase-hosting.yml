@@ -1,0 +1,63 @@
+name: Pubblica sito su Firebase
+
+# Ogni modifica al sito sul ramo principale viene compilata e pubblicata da sola.
+# Le modifiche che toccano solo l'app Android o il changelog non fanno ripubblicare il sito.
+on:
+  push:
+    branches: [main, master]
+    paths-ignore:
+      - 'android/**'
+      - 'CHANGELOG.md'
+      - '.github/workflows/android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: firebase-deploy
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    name: Compila e pubblica
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Installa dipendenze
+        run: npm ci
+
+      - name: Compila il sito (Vite + TypeScript)
+        run: npm run build
+        env:
+          VITE_FIREBASE_API_KEY: ${{ secrets.VITE_FIREBASE_API_KEY }}
+          VITE_FIREBASE_AUTH_DOMAIN: ${{ secrets.VITE_FIREBASE_AUTH_DOMAIN }}
+          VITE_FIREBASE_PROJECT_ID: ${{ secrets.VITE_FIREBASE_PROJECT_ID }}
+          VITE_FIREBASE_STORAGE_BUCKET: ${{ secrets.VITE_FIREBASE_STORAGE_BUCKET }}
+          VITE_FIREBASE_MESSAGING_SENDER_ID: ${{ secrets.VITE_FIREBASE_MESSAGING_SENDER_ID }}
+          VITE_FIREBASE_APP_ID: ${{ secrets.VITE_FIREBASE_APP_ID }}
+          VITE_FIREBASE_MEASUREMENT_ID: ${{ secrets.VITE_FIREBASE_MEASUREMENT_ID }}
+
+      # Accesso a Google Cloud senza chiavi: GitHub dimostra la propria identità (Workload Identity).
+      - name: Accedi a Google Cloud
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/988563541301/locations/global/workloadIdentityPools/github-pool/providers/github-provider
+          service_account: github-deploy@rebook-market2027.iam.gserviceaccount.com
+
+      - name: Pubblica il sito (Hosting)
+        run: npx --yes firebase-tools@13 deploy --only hosting --project rebook-market2027 --non-interactive
+
+      # Dopo il sito, aggiorna anche regole e indici di Firestore. Se fallisce, il sito è già online.
+      - name: Aggiorna regole e indici Firestore
+        run: npx --yes firebase-tools@13 deploy --only firestore --project rebook-market2027 --non-interactive
