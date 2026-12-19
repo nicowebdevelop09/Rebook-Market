@@ -4,6 +4,7 @@
 - Aggiornamenti: ogni nuovo APK sostituisce quello installato, senza disinstallare (firma di debug sempre uguale e numero di versione interno automatico a ogni build)
 - La firma stabile è incorporata nel workflow: il secret ANDROID_DEBUG_KEYSTORE_B64 non è più obbligatorio
 - Pubblicazione automatica del sito su Firebase a ogni modifica (nuovo workflow firebase-hosting.yml, accesso a Google Cloud senza chiavi e senza secret)
+- Workflow aggiornati a Node 24 e alle ultime versioni delle azioni GitHub (niente più avvisi Node 20); il workflow del sito verifica da solo che online ci sia la versione nuova
 
 ## 1.5
 - Fix crash all'avvio su Android: abilitato il supporto Google del plugin di accesso (variables.gradle)
