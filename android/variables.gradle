@@ -13,4 +13,7 @@ ext {
     androidxJunitVersion = '1.1.5'
     androidxEspressoCoreVersion = '3.5.1'
     cordovaAndroidVersion = '10.1.1'
+    // Necessario per l'accesso con Google (plugin @capacitor-firebase/authentication):
+    // senza questa riga l'app si chiude appena si apre
+    rgcfaIncludeGoogle = true
 }

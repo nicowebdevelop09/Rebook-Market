@@ -1,5 +1,9 @@
 apply plugin: 'com.android.application'
 
+// Numero di versione interno: cresce a ogni build su GitHub, così ogni APK sostituisce il precedente
+def ciRun = System.getenv('GITHUB_RUN_NUMBER')
+def appVersionCode = ciRun ? (ciRun as int) + 100 : 6
+
 android {
     namespace "com.rebookmarket"
     compileSdk rootProject.ext.compileSdkVersion
@@ -7,8 +11,8 @@ android {
         applicationId "com.rebookmarket"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 3
-        versionName "1.4"
+        versionCode appVersionCode
+        versionName "1.6"
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
@@ -18,7 +22,7 @@ android {
     }
     signingConfigs {
         debug {
-            // Firma stabile (arriva dal secret ANDROID_DEBUG_KEYSTORE_B64): serve per l'accesso con Google
+            // Firma sempre uguale: serve per aggiornare l'app senza disinstallarla e per l'accesso con Google
             def stableKeystore = file('debug.keystore')
             if (stableKeystore.exists()) {
                 storeFile stableKeystore

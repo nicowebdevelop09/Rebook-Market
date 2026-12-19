@@ -1,5 +1,12 @@
 # Changelog – Rebook Market
 
+## 1.6
+- Aggiornamenti: ogni nuovo APK sostituisce quello installato, senza disinstallare (firma di debug sempre uguale e numero di versione interno automatico a ogni build)
+- La firma stabile è incorporata nel workflow: il secret ANDROID_DEBUG_KEYSTORE_B64 non è più obbligatorio
+
+## 1.5
+- Fix crash all'avvio su Android: abilitato il supporto Google del plugin di accesso (variables.gradle)
+
 ## 1.4
 - Accesso con Google ripristinato anche nell'app Android (selettore account nativo)
 - Fix schermo: la barra in alto non sborda più, l'app non si allarga oltre il telefono; preferiti e tema scuro passano nel menu
