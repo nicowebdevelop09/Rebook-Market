@@ -56,7 +56,7 @@ jobs:
           service_account: github-deploy@rebook-market2027.iam.gserviceaccount.com
 
       - name: Pubblica il sito (Hosting)
-        run: npx --yes firebase-tools@13 deploy --only hosting --project rebook-market2027 --non-interactive
+        run: npx --yes firebase-tools@13 deploy --only hosting --project rebook-market2027 --non-interactive --debug
 
       # Dopo il sito, aggiorna anche regole e indici di Firestore. Se fallisce, il sito è già online.
       - name: Aggiorna regole e indici Firestore
