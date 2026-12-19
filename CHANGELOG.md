@@ -1,5 +1,12 @@
 # Changelog – Rebook Market
 
+## 1.4
+- Accesso con Google ripristinato anche nell'app Android (selettore account nativo)
+- Fix schermo: la barra in alto non sborda più, l'app non si allarga oltre il telefono; preferiti e tema scuro passano nel menu
+- Notifiche e menu account a tutta larghezza su telefono; toast e schede di accesso sistemati
+- Grafica più sobria: tolti aloni, riflessi e sfondo sfumato della 1.3; restano pressione tattile sui pulsanti, annunci che entrano a scaglioni, barra di avanzamento della lettura
+- Android: firma di debug stabile (serve per Google)
+
 ## 1.3
 - Grafica: ombre a due strati e sollevamento morbido sulle card
 - Pulsanti arancioni con riflesso e alone colorato

@@ -11,15 +11,16 @@ import {
   User,
   X,
 } from 'lucide-react';
-import { Capacitor } from '@capacitor/core';
 import { useApp } from '../context/AppContext';
 import { UserRole } from '../types';
 
 
-const isNativeApp = Capacitor.isNativePlatform();
-
 const friendlyAuthError = (err: unknown): string => {
   const code = (err as { code?: string })?.code || '';
+  const raw = err instanceof Error ? err.message : '';
+  if (/cancel/i.test(raw)) return 'Accesso annullato.';
+  if (/DEVELOPER_ERROR|SHA-?1|\b10:/i.test(raw))
+    return 'Google non riconosce questa app: manca l\'impronta SHA-1 in Firebase.';
   const map: Record<string, string> = {
     'auth/invalid-credential': 'Email o password non corretti.',
     'auth/wrong-password': 'Email o password non corretti.',
@@ -194,7 +195,7 @@ export const AuthModal: React.FC = () => {
       aria-label="Autenticazione Rebook Market"
       className="no-print fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
     >
-      <div className="relative max-h-[92vh] w-full max-w-2xl animate-pop-in overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
+      <div className="relative max-h-[92dvh] w-full max-w-2xl animate-pop-in overflow-y-auto rounded-2xl bg-white p-6 shadow-2xl dark:border dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100">
         <button
           type="button"
           aria-label="Chiudi finestra"
@@ -205,14 +206,14 @@ export const AuthModal: React.FC = () => {
         </button>
 
         {/* Tabs Login / Register */}
-        <div className="mb-5 flex gap-2 border-b border-slate-200 pb-3">
+        <div className="mb-5 grid grid-cols-2 gap-2 border-b border-slate-200 pb-3 pr-9 dark:border-slate-700">
           <button
             type="button"
             onClick={() => {
               setMode('login');
               setError(null);
             }}
-            className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
+            className={`min-h-[44px] rounded-lg px-3 py-2 text-sm font-bold transition ${
               mode === 'login'
                 ? 'bg-brand-500 text-white'
                 : 'text-slate-600 hover:bg-slate-100'
@@ -226,18 +227,18 @@ export const AuthModal: React.FC = () => {
               setMode('register');
               setError(null);
             }}
-            className={`rounded-lg px-4 py-2 text-sm font-bold transition ${
+            className={`min-h-[44px] rounded-lg px-3 py-2 text-sm font-bold transition ${
               mode === 'register'
                 ? 'bg-brand-500 text-white'
                 : 'text-slate-600 hover:bg-slate-100'
             }`}
           >
-            Registrati su Rebook Market
+            Registrati
           </button>
         </div>
 
-        {/* Google Sign-In (solo web: il popup non funziona nella WebView Android) */}
-        {!isNativeApp && (
+        {/* Accesso con Google (web: popup, app Android: selettore account nativo) */}
+        {(
           <button
             type="button"
             onClick={async () => {
@@ -253,7 +254,7 @@ export const AuthModal: React.FC = () => {
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-slate-100 text-xs font-extrabold text-brand-600">
               G
             </span>
-            Continua con Google (Firebase Auth)
+            Continua con Google
           </button>
         )}
 

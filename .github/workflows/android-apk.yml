@@ -44,6 +44,17 @@ jobs:
       - name: Sync Capacitor Android
         run: npx cap sync android
 
+      - name: Prepare stable debug keystore
+        env:
+          KS_B64: ${{ secrets.ANDROID_DEBUG_KEYSTORE_B64 }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > android/app/debug.keystore
+            echo "Firma di debug stabile attiva"
+          else
+            echo "Secret ANDROID_DEBUG_KEYSTORE_B64 mancante: firma casuale (Google non funzionerà)"
+          fi
+
       - name: Build Debug APK with Gradle
         run: |
           chmod +x android/gradlew

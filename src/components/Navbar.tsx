@@ -77,14 +77,14 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
             setActivePage('home');
             setMobileMenuOpen(false);
           }}
-          className="group flex items-center gap-2.5 text-left"
+          className="group flex min-w-0 shrink items-center gap-2 text-left sm:gap-2.5"
         >
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-stone-900 text-white transition-transform duration-300 group-hover:-rotate-6 dark:bg-brand-500">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-stone-900 text-white transition-transform sm:h-9 sm:w-9 duration-300 group-hover:-rotate-6 dark:bg-brand-500">
             <BookOpen className="h-4 w-4" />
           </div>
           <div>
             <div className="flex items-center gap-1.5">
-              <span className="font-serif text-2xl leading-none tracking-tight text-stone-900 dark:text-white">
+              <span className="font-serif text-xl leading-none sm:text-2xl tracking-tight text-stone-900 dark:text-white">
                 Rebook<span className="italic text-brand-500">Market</span>
               </span>
             </div>
@@ -92,7 +92,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
         </button>
 
         {/* Primary Nav */}
-        <nav aria-label="Navigazione principale" className="flex items-center gap-1.5 sm:gap-2">
+        <nav aria-label="Navigazione principale" className="flex shrink-0 items-center gap-1 sm:gap-2">
           <div className="hidden items-center gap-1 rounded-full border border-stone-200/90 bg-white/80 p-1 dark:border-zinc-800 dark:bg-zinc-900/80 md:flex">
             <button
               type="button"
@@ -165,7 +165,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
             type="button"
             onClick={toggleDarkMode}
             aria-label={isDarkMode ? 'Attiva tema chiaro' : 'Attiva tema scuro'}
-            className="btn-tactile flex h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800"
+            className="btn-tactile hidden h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800 sm:flex"
           >
             {isDarkMode ? (
               <Sun className="h-4 w-4 text-amber-400" />
@@ -179,7 +179,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
             type="button"
             onClick={() => setActivePage('dashboard')}
             aria-label="Annunci salvati nei preferiti"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800"
+            className="relative hidden h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800 sm:flex"
           >
             <Heart className="h-4 w-4" />
             {favorites.length > 0 && (
@@ -197,7 +197,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
               else setIsChatOpen(true);
             }}
             aria-label="Messaggi e trattative"
-            className="relative flex h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800"
+            className="relative flex h-8 w-8 items-center justify-center rounded-full text-stone-600 sm:h-9 sm:w-9 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800"
           >
             <MessageCircle className="h-4 w-4" />
             {userChatsCount > 0 && (
@@ -216,7 +216,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
                 setShowAccountMenu(false);
               }}
               aria-label="Notifiche e avvisi ribasso prezzo"
-              className="relative flex h-9 w-9 items-center justify-center rounded-full text-stone-600 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800"
+              className="relative flex h-8 w-8 items-center justify-center rounded-full text-stone-600 sm:h-9 sm:w-9 hover:bg-stone-200/60 dark:text-stone-300 dark:hover:bg-zinc-800"
             >
               <Bell className="h-4 w-4" />
               {unreadCount > 0 && (
@@ -227,7 +227,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
             </button>
 
             {showNotif && (
-              <div className="absolute right-0 mt-2 w-80 animate-pop-in rounded-2xl border border-stone-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+              <div className="fixed inset-x-4 top-full mt-2 animate-pop-in sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:w-80 rounded-2xl border border-stone-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                 <div className="mb-2 flex items-center justify-between">
                   <span className="text-xs font-bold uppercase tracking-wider text-stone-500 dark:text-stone-400">
                     Notifiche &amp; Avvisi
@@ -303,7 +303,7 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
             </button>
 
             {showAccountMenu && currentUser && (
-              <div className="absolute right-0 mt-2 w-72 animate-pop-in rounded-2xl border border-stone-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
+              <div className="fixed inset-x-4 top-full mt-2 animate-pop-in sm:absolute sm:inset-x-auto sm:right-0 sm:top-auto sm:w-72 rounded-2xl border border-stone-200 bg-white p-3 shadow-xl dark:border-zinc-700 dark:bg-zinc-900">
                 <div className="border-b border-stone-100 pb-2.5 dark:border-zinc-800">
                   <p className="text-sm font-bold text-stone-900 dark:text-white">
                     {displayName}
@@ -422,6 +422,33 @@ export const Navbar: React.FC<NavbarProps> = ({ onOpenLegal }) => {
                 <ShieldCheck className="h-4 w-4" /> Pannello Admin
               </button>
             )}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileMenuOpen(false);
+                setActivePage('dashboard');
+              }}
+              className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-white dark:text-stone-100 dark:hover:bg-zinc-800"
+            >
+              <Heart className="h-4 w-4 text-brand-500" /> Preferiti
+              {favorites.length > 0 && (
+                <span className="ml-auto rounded-full bg-brand-500 px-2 py-0.5 text-[10px] font-bold text-white">
+                  {favorites.length}
+                </span>
+              )}
+            </button>
+            <button
+              type="button"
+              onClick={toggleDarkMode}
+              className="flex min-h-[44px] items-center gap-2 rounded-xl px-3 py-2 text-sm font-semibold text-stone-800 hover:bg-white dark:text-stone-100 dark:hover:bg-zinc-800"
+            >
+              {isDarkMode ? (
+                <Sun className="h-4 w-4 text-amber-400" />
+              ) : (
+                <Moon className="h-4 w-4" />
+              )}
+              {isDarkMode ? 'Tema chiaro' : 'Tema scuro'}
+            </button>
             <button
               type="button"
               onClick={() => {

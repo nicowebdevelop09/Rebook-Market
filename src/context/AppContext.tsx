@@ -1,7 +1,11 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
+import { FirebaseAuthentication } from '@capacitor-firebase/authentication';
 import {
   createUserWithEmailAndPassword,
+  GoogleAuthProvider,
   onAuthStateChanged,
+  signInWithCredential,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -548,15 +552,28 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   };
 
   const loginWithGoogle = async () => {
-    const cred = await signInWithPopup(auth, googleProvider);
-    const snap = await getDoc(doc(db, FIRESTORE_COLLECTIONS.USERS, cred.user.uid));
+    let googleUser: FirebaseUser;
+    if (Capacitor.isNativePlatform()) {
+      // App Android: selettore account nativo, poi credenziale per l'SDK web
+      const result = await FirebaseAuthentication.signInWithGoogle();
+      const idToken = result.credential?.idToken;
+      if (!idToken) throw new Error('Accesso Google non riuscito: token mancante.');
+      const credential = GoogleAuthProvider.credential(
+        idToken,
+        result.credential?.accessToken ?? undefined
+      );
+      googleUser = (await signInWithCredential(auth, credential)).user;
+    } else {
+      googleUser = (await signInWithPopup(auth, googleProvider)).user;
+    }
+    const snap = await getDoc(doc(db, FIRESTORE_COLLECTIONS.USERS, googleUser.uid));
     if (snap.exists()) {
       setCurrentUser(snap.data() as UserProfile);
       setPendingGoogleUser(null);
       setIsAuthModalOpen(false);
       showToast('Accesso Google completato!');
     } else {
-      setPendingGoogleUser(cred.user);
+      setPendingGoogleUser(googleUser);
       showToast('Completa il tuo profilo Privato o Azienda per continuare.');
     }
   };

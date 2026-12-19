@@ -181,7 +181,7 @@ const MainShell: React.FC = () => {
         <div
           role="status"
           aria-live="polite"
-          className="no-print fixed bottom-20 right-5 z-50 flex animate-pop-in items-center gap-2 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg dark:bg-slate-800"
+          className="no-print fixed bottom-24 left-4 right-4 z-50 mx-auto flex max-w-sm animate-pop-in items-center gap-2 sm:left-auto sm:right-5 sm:mx-0 rounded-2xl bg-slate-900 px-4 py-3 text-sm font-medium text-white shadow-lg dark:bg-slate-800"
         >
           <CheckCircle2 className="h-4 w-4 text-emerald-400" />
           <span>{toastMessage}</span>
