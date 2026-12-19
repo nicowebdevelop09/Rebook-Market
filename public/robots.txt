@@ -1,3 +1,3 @@
-﻿User-agent: *
+User-agent: *
 Allow: /
-Sitemap: https://web.app
+Sitemap: https://rebook-market2027.web.app/sitemap.xml
