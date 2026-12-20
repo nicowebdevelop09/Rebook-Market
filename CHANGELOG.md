@@ -1,13 +1,14 @@
 # Changelog – Rebook Market
 
 ## 1.7
-- Anteprima di condivisione del link (immagine, titolo e descrizione su WhatsApp, Telegram, Facebook, LinkedIn, X): nuova immagine og-image.png e tag in index.html
+- Anteprima di condivisione del link (titolo, descrizione e logo dell'app su WhatsApp, Telegram, Facebook, LinkedIn, X): logo quadrato 512 px in og-image.png e tag in index.html
 - Corretti indirizzi sbagliati (https://web.app) in canonical, og:url, robots.txt e sitemap.xml
 
 ## 1.6
 - Aggiornamenti: ogni nuovo APK sostituisce quello installato, senza disinstallare (firma di debug sempre uguale e numero di versione interno automatico a ogni build)
 - La firma stabile è incorporata nel workflow: il secret ANDROID_DEBUG_KEYSTORE_B64 non è più obbligatorio
-- Pubblicazione automatica del sito su Firebase a ogni modifica (nuovo workflow firebase-hosting.yml, serve il secret FIREBASE_SERVICE_ACCOUNT)
+- Pubblicazione automatica del sito su Firebase a ogni modifica (nuovo workflow firebase-hosting.yml, accesso a Google Cloud senza chiavi e senza secret)
+- Workflow aggiornati a Node 24 e alle ultime versioni delle azioni GitHub; il workflow del sito verifica da solo che online ci sia la versione nuova
 
 ## 1.5
 - Fix crash all'avvio su Android: abilitato il supporto Google del plugin di accesso (variables.gradle)
