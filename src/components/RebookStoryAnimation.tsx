@@ -1,652 +1,526 @@
 import React, { useEffect, useState } from 'react';
-import { RotateCcw } from 'lucide-react';
+import { BadgeCheck, BookOpen, ShieldCheck } from 'lucide-react';
 
 export interface RebookStoryAnimationProps {
-  /** 'splash' = apertura APK Capacitor (~2.3s, safe-area, tasto Salta); 'hero' = header sito web (~3.0s, compatto e non bloccante) */
-  variant: 'splash' | 'hero';
-  /** Chiamato alla fine dell'animazione o al clic su "Salta" (solo per 'splash') */
-  onComplete?: () => void;
+  /** Durata compatta per APK (~2.8s) o leggermente più distesa sul web (~3.2s) */
+  isNative?: boolean;
+  /** Chiamato alla chiusura automatica o quando l'utente clicca "Salta" */
+  onComplete: () => void;
 }
 
-const STEP_LABELS = [
-  '1 · Imballaggio del libro',
-  '2 · Viaggio con Piego di Libri',
-  '3 · Arrivo e apertura',
-  '4 · Ecco Rebook Market',
+const ACTS = [
+  { label: 'Imballiamo il tuo libro' },
+  { label: 'In viaggio con Piego di Libri' },
+  { label: 'Arrivato a destinazione' },
+  { label: 'Benvenuto su Rebook Market' },
 ];
 
 export const RebookStoryAnimation: React.FC<RebookStoryAnimationProps> = ({
-  variant,
+  isNative = false,
   onComplete,
 }) => {
-  const isSplash = variant === 'splash';
-  const durationMs = isSplash ? 2300 : 3000;
-
-  const [replayKey, setReplayKey] = useState(0);
+  const durationMs = isNative ? 2800 : 3200;
+  const [actIndex, setActIndex] = useState(0);
   const [exiting, setExiting] = useState(false);
-  const [activeStep, setActiveStep] = useState(0);
-  const [finished, setFinished] = useState(false);
 
-  // Sincronizzazione discreta degli indicatori dei 4 momenti
   useEffect(() => {
-    setFinished(false);
-    setActiveStep(0);
+    const prefersReduced =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-    const t1 = window.setTimeout(() => setActiveStep(1), durationMs * 0.25);
-    const t2 = window.setTimeout(() => setActiveStep(2), durationMs * 0.56);
-    const t3 = window.setTimeout(() => setActiveStep(3), durationMs * 0.77);
-    const tEnd = window.setTimeout(() => setFinished(true), durationMs);
+    if (prefersReduced) {
+      setActIndex(3);
+      const tReduced = window.setTimeout(() => setExiting(true), 600);
+      const tDone = window.setTimeout(() => onComplete(), 900);
+      return () => {
+        window.clearTimeout(tReduced);
+        window.clearTimeout(tDone);
+      };
+    }
+
+    const t1 = window.setTimeout(() => setActIndex(1), durationMs * 0.27);
+    const t2 = window.setTimeout(() => setActIndex(2), durationMs * 0.58);
+    const t3 = window.setTimeout(() => setActIndex(3), durationMs * 0.77);
+    const tExit = window.setTimeout(() => setExiting(true), durationMs + 120);
+    const tDone = window.setTimeout(() => onComplete(), durationMs + 520);
 
     return () => {
       window.clearTimeout(t1);
       window.clearTimeout(t2);
       window.clearTimeout(t3);
-      window.clearTimeout(tEnd);
+      window.clearTimeout(tExit);
+      window.clearTimeout(tDone);
     };
-  }, [durationMs, replayKey]);
-
-  // Chiusura automatica e sicura per la variante APK splash (non blocca mai l'app)
-  useEffect(() => {
-    if (!isSplash || !onComplete) return;
-
-    const prefersReduced =
-      typeof window !== 'undefined' &&
-      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-
-    const exitDelay = prefersReduced ? 450 : durationMs;
-    const exitTimer = window.setTimeout(() => setExiting(true), exitDelay);
-    const doneTimer = window.setTimeout(() => onComplete(), exitDelay + 280);
-
-    return () => {
-      window.clearTimeout(exitTimer);
-      window.clearTimeout(doneTimer);
-    };
-  }, [isSplash, durationMs, onComplete]);
+  }, [durationMs, onComplete]);
 
   const handleSkip = () => {
-    if (!onComplete) return;
     setExiting(true);
-    window.setTimeout(() => onComplete(), 180);
+    window.setTimeout(() => onComplete(), 220);
   };
 
-  const handleReplay = () => {
-    setReplayKey((k) => k + 1);
-  };
-
-  const stageSvg = (
-    <svg
-      key={replayKey}
-      viewBox="0 0 420 240"
-      role="img"
-      aria-label="Animazione Rebook Market: un libro viene imballato, spedito con furgone, estratto e aperto nell'app"
-      className={`rbs-stage h-auto w-full ${
-        isSplash ? 'rbs-duration-splash' : 'rbs-duration-hero'
+  return (
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-label="Introduzione animata Rebook Market"
+      style={{ ['--rbi-dur' as string]: `${durationMs}ms` }}
+      className={`no-print fixed inset-0 z-[100] flex flex-col justify-between bg-[#FAF8F5] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-stone-900 transition-all duration-500 dark:bg-[#0B0B0D] dark:text-stone-100 ${
+        exiting ? 'pointer-events-none scale-[1.02] opacity-0' : 'scale-100 opacity-100'
       }`}
     >
-      {/* Linea di percorso pulita */}
-      <line
-        x1="44"
-        y1="194"
-        x2="376"
-        y2="194"
-        className="rbs-route-base stroke-stone-300 dark:stroke-zinc-700"
-        strokeWidth="2"
-        strokeLinecap="round"
-        strokeDasharray="4 6"
-      />
-      <line
-        x1="44"
-        y1="194"
-        x2="376"
-        y2="194"
-        className="rbs-route-progress stroke-[#ff4f38]"
-        strokeWidth="2.5"
-        strokeLinecap="round"
-      />
-      <circle
-        cx="44"
-        cy="194"
-        r="4"
-        className="fill-stone-900 dark:fill-stone-100"
-      />
-      <circle
-        cx="376"
-        cy="194"
-        r="4"
-        className="fill-[#ff4f38]"
-      />
-
-      {/* ATTO 1: Persona essenziale che ripone il libro nella scatola */}
-      <g className="rbs-act1-person">
-        {/* Testa */}
-        <circle
-          cx="74"
-          cy="112"
-          r="10"
-          className="fill-stone-900 dark:fill-stone-100"
-        />
-        {/* Busto */}
-        <path
-          d="M60 156 C60 134, 88 134, 88 156 L86 192 L62 192 Z"
-          className="fill-stone-800 dark:fill-stone-200"
-        />
-        {/* Braccio che ripone il libro */}
-        <path
-          d="M82 138 L108 132"
-          className="rbs-act1-arm stroke-stone-900 dark:stroke-stone-100"
-          strokeWidth="6"
-          strokeLinecap="round"
-          fill="none"
-        />
-      </g>
-
-      {/* Libro dell'atto 1 che scende nella scatola */}
-      <g className="rbs-act1-book">
-        <rect
-          x="102"
-          y="100"
-          width="32"
-          height="42"
-          rx="3"
-          fill="#ff4f38"
-        />
-        <rect
-          x="106"
-          y="104"
-          width="24"
-          height="34"
-          rx="1.5"
-          fill="none"
-          stroke="rgba(255,255,255,0.45)"
-          strokeWidth="1.2"
-        />
-        <rect x="131" y="102" width="3" height="38" fill="#FAF8F5" />
-      </g>
-
-      {/* Scatola Rebook Market (Atto 1: chiusura -> carica sul furgone) */}
-      <g className="rbs-act1-box">
-        {/* Corpo scatola */}
-        <rect
-          x="98"
-          y="144"
-          width="66"
-          height="48"
-          rx="4"
-          fill="#E7DDD0"
-          stroke="#1C1917"
-          strokeWidth="1.8"
-        />
-        {/* Alette superiori che si chiudono */}
-        <path
-          d="M98 144 L116 126 L131 144 Z"
-          fill="#D7C7B2"
-          stroke="#1C1917"
-          strokeWidth="1.5"
-          className="rbs-flap-left"
-        />
-        <path
-          d="M164 144 L146 126 L131 144 Z"
-          fill="#DECFAF"
-          stroke="#1C1917"
-          strokeWidth="1.5"
-          className="rbs-flap-right"
-        />
-        {/* Nastro / Sigillo arancione */}
-        <rect
-          x="126"
-          y="142"
-          width="10"
-          height="20"
-          rx="1"
-          fill="#ff4f38"
-          className="rbs-tape"
-        />
-        {/* Mini logo Rebook Market sulla scatola */}
-        <circle cx="111" cy="171" r="6" fill="#1C1917" />
-        <path
-          d="M108.5 171 L111 168.5 L113.5 171 M111 168.5 L111 173.5"
-          stroke="#FAF8F5"
-          strokeWidth="1.3"
-          strokeLinecap="round"
-          strokeLinejoin="round"
-          fill="none"
-        />
-        <text
-          x="121"
-          y="174"
-          fontSize="7.5"
-          fontWeight="700"
-          fill="#1C1917"
-          fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          letterSpacing="0.3"
-        >
-          REBOOK
-        </text>
-      </g>
-
-      {/* ATTO 2: Furgone essenziale che percorre la linea */}
-      <g className="rbs-act2-van">
-        {/* Scatola sul pianale */}
-        <rect
-          x="74"
-          y="138"
-          width="52"
-          height="36"
-          rx="3"
-          fill="#E7DDD0"
-          stroke="#1C1917"
-          strokeWidth="1.6"
-        />
-        <rect x="97" y="138" width="6" height="14" fill="#ff4f38" />
-        <text
-          x="83"
-          y="163"
-          fontSize="6.5"
-          fontWeight="700"
-          fill="#1C1917"
-          fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-        >
-          REBOOK
-        </text>
-
-        {/* Cassone + Cabina */}
-        <path
-          d="M66 174 L132 174 L132 132 L152 132 C158 132, 162 136, 165 144 L172 158 C174 162, 174 174, 174 174 L174 182 L66 182 Z"
-          className="fill-stone-900 dark:fill-stone-100"
-        />
-        {/* Finestrino cabina */}
-        <path
-          d="M138 140 L151 140 C155 140, 158 143, 160 148 L163 155 L138 155 Z"
-          className="fill-[#FAF8F5] dark:fill-zinc-900"
-        />
-        {/* Banda accento */}
-        <rect x="66" y="172" width="108" height="4" fill="#ff4f38" />
-
-        {/* Ruote */}
-        <g className="rbs-wheel-back">
-          <circle cx="92" cy="184" r="9.5" fill="#1C1917" stroke="#FAF8F5" strokeWidth="2.5" />
-          <circle cx="92" cy="184" r="2.5" fill="#ff4f38" />
-        </g>
-        <g className="rbs-wheel-front">
-          <circle cx="152" cy="184" r="9.5" fill="#1C1917" stroke="#FAF8F5" strokeWidth="2.5" />
-          <circle cx="152" cy="184" r="2.5" fill="#ff4f38" />
-        </g>
-      </g>
-
-      {/* ATTO 3: Scatola arrivata a destinazione che si apre */}
-      <g className="rbs-act3-box">
-        <rect
-          x="177"
-          y="144"
-          width="66"
-          height="48"
-          rx="4"
-          fill="#E7DDD0"
-          stroke="#1C1917"
-          strokeWidth="1.8"
-        />
-        <path
-          d="M177 144 L162 126 L195 144 Z"
-          fill="#D7C7B2"
-          stroke="#1C1917"
-          strokeWidth="1.5"
-          className="rbs-act3-flap-l"
-        />
-        <path
-          d="M243 144 L258 126 L225 144 Z"
-          fill="#DECFAF"
-          stroke="#1C1917"
-          strokeWidth="1.5"
-          className="rbs-act3-flap-r"
-        />
-        <text
-          x="192"
-          y="174"
-          fontSize="7.5"
-          fontWeight="700"
-          fill="#1C1917"
-          fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          letterSpacing="0.3"
-        >
-          REBOOK
-        </text>
-      </g>
-
-      {/* Libro estratto al centro (Atto 3 -> transizione Atto 4) */}
-      <g className="rbs-act3-book">
-        <rect x="190" y="90" width="40" height="54" rx="3.5" fill="#ff4f38" />
-        <rect
-          x="195"
-          y="96"
-          width="30"
-          height="42"
-          rx="1.5"
-          fill="none"
-          stroke="rgba(255,255,255,0.5)"
-          strokeWidth="1.3"
-        />
-        <rect x="226" y="93" width="3.5" height="48" fill="#FAF8F5" />
-      </g>
-
-      {/* ATTO 4: Il libro si apre e rivela l'interfaccia Rebook Market */}
-      <g className="rbs-act4-reveal">
-        {/* Copertina posteriore / rilegatura */}
-        <rect
-          x="92"
-          y="28"
-          width="236"
-          height="154"
-          rx="12"
-          fill="#1C1917"
-        />
-        {/* Pagina sinistra */}
-        <path
-          d="M100 34 H208 V174 H100 C97 174, 96 172, 96 170 V38 C96 36, 97 34, 100 34 Z"
-          fill="#FAF8F5"
-          className="rbs-page-left"
-        />
-        {/* Pagina destra */}
-        <path
-          d="M212 34 H320 C323 34, 324 36, 324 38 V170 C324 172, 323 174, 320 174 H212 V34 Z"
-          fill="#FFFFFF"
-          className="rbs-page-right"
-        />
-        {/* Piega centrale */}
-        <line x1="210" y1="34" x2="210" y2="174" stroke="#E7E0D5" strokeWidth="1.5" />
-
-        {/* UI Rebook Market che si dispiega sulle pagine */}
-        <g className="rbs-ui-content">
-          {/* Barra header app */}
-          <rect x="108" y="44" width="12" height="12" rx="3" fill="#ff4f38" />
-          <text
-            x="125"
-            y="53.5"
-            fontSize="9"
-            fontWeight="800"
-            fill="#1C1917"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Rebook
-            <tspan fill="#ff4f38">Market</tspan>
-          </text>
-
-          {/* Filtri rapidi */}
-          <rect x="108" y="64" width="30" height="13" rx="6.5" fill="#1C1917" />
-          <text
-            x="123"
-            y="73"
-            textAnchor="middle"
-            fontSize="6"
-            fontWeight="700"
-            fill="#FFFFFF"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Tutti
-          </text>
-          <rect x="142" y="64" width="44" height="13" rx="6.5" fill="#F3EFE8" stroke="#E7E0D5" strokeWidth="0.8" />
-          <text
-            x="164"
-            y="73"
-            textAnchor="middle"
-            fontSize="6"
-            fontWeight="600"
-            fill="#44403C"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Scolastica
-          </text>
-
-          {/* Card Annuncio 1 (pagina sinistra) */}
-          <rect
-            x="108"
-            y="84"
-            width="92"
-            height="78"
-            rx="7"
-            fill="#FFFFFF"
-            stroke="#E7E0D5"
-            strokeWidth="1"
-          />
-          <rect x="114" y="90" width="28" height="38" rx="3" fill="#1C1917" />
-          <rect x="117" y="95" width="22" height="3" rx="1" fill="#ff4f38" />
-          <text
-            x="147"
-            y="102"
-            fontSize="7"
-            fontWeight="700"
-            fill="#1C1917"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Analisi 1
-          </text>
-          <text
-            x="147"
-            y="112"
-            fontSize="5.8"
-            fill="#78716C"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Usato · Ottimo
-          </text>
-          <text
-            x="147"
-            y="126"
-            fontSize="9"
-            fontWeight="800"
-            fill="#1C1917"
-            fontFamily="'JetBrains Mono', monospace"
-          >
-            €22,00
-          </text>
-          <rect x="114" y="138" width="80" height="17" rx="4.5" fill="#ff4f38" />
-          <text
-            x="154"
-            y="149"
-            textAnchor="middle"
-            fontSize="6.5"
-            fontWeight="700"
-            fill="#FFFFFF"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            -50% · Vedi annuncio
-          </text>
-
-          {/* Lista Annunci + Badge (pagina destra) */}
-          <rect x="220" y="44" width="92" height="24" rx="6" fill="#FAF8F5" stroke="#E7E0D5" strokeWidth="1" />
-          <circle cx="231" cy="56" r="5" fill="#16A34A" />
-          <path
-            d="M228.8 56 L230.3 57.5 L233.3 54.5"
-            stroke="#FFFFFF"
-            strokeWidth="1.3"
-            fill="none"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-          <text
-            x="241"
-            y="54.5"
-            fontSize="6.3"
-            fontWeight="700"
-            fill="#1C1917"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Privati &amp; Librerie
-          </text>
-          <text
-            x="241"
-            y="62.5"
-            fontSize="5.4"
-            fill="#78716C"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Escrow &amp; Piego di Libri
-          </text>
-
-          {/* Card Annuncio 2 */}
-          <rect
-            x="220"
-            y="75"
-            width="92"
-            height="40"
-            rx="6"
-            fill="#FAF8F5"
-            stroke="#E7E0D5"
-            strokeWidth="1"
-          />
-          <rect x="226" y="81" width="20" height="28" rx="2.5" fill="#ff4f38" />
-          <text
-            x="252"
-            y="91"
-            fontSize="6.8"
-            fontWeight="700"
-            fill="#1C1917"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Matematica.blu
-          </text>
-          <text
-            x="252"
-            y="100"
-            fontSize="5.5"
-            fill="#78716C"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Zanichelli · ISBN OK
-          </text>
-          <text
-            x="252"
-            y="110"
-            fontSize="7.5"
-            fontWeight="800"
-            fill="#16A34A"
-            fontFamily="'JetBrains Mono', monospace"
-          >
-            €18,50
-          </text>
-
-          {/* Card Annuncio 3 */}
-          <rect
-            x="220"
-            y="122"
-            width="92"
-            height="40"
-            rx="6"
-            fill="#FAF8F5"
-            stroke="#E7E0D5"
-            strokeWidth="1"
-          />
-          <rect x="226" y="128" width="20" height="28" rx="2.5" fill="#44403C" />
-          <text
-            x="252"
-            y="138"
-            fontSize="6.8"
-            fontWeight="700"
-            fill="#1C1917"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Il nome della rosa
-          </text>
-          <text
-            x="252"
-            y="147"
-            fontSize="5.5"
-            fill="#78716C"
-            fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
-          >
-            Come nuovo · Bompiani
-          </text>
-          <text
-            x="252"
-            y="157"
-            fontSize="7.5"
-            fontWeight="800"
-            fill="#1C1917"
-            fontFamily="'JetBrains Mono', monospace"
-          >
-            €9,00
-          </text>
-        </g>
-      </g>
-    </svg>
-  );
-
-  if (isSplash) {
-    return (
-      <div
-        role="dialog"
-        aria-label="Apertura Rebook Market"
-        className={`no-print fixed inset-0 z-[100] flex flex-col items-center justify-between bg-[#FAF8F5] px-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] pt-[max(1.25rem,env(safe-area-inset-top))] text-stone-900 transition-opacity duration-300 dark:bg-[#0B0B0D] dark:text-stone-100 ${
-          exiting ? 'pointer-events-none opacity-0' : 'opacity-100'
-        }`}
-      >
-        <div className="flex w-full max-w-md items-center justify-between">
+      {/* Top Bar: Wordmark + Discreet Skip Button */}
+      <div className="mx-auto flex w-full max-w-5xl items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-stone-900 text-white dark:bg-[#ff4f38]">
+            <BookOpen className="h-4 w-4" />
+          </div>
           <span className="font-serif text-xl tracking-tight text-stone-900 dark:text-white">
             Rebook<span className="italic text-[#ff4f38]">Market</span>
           </span>
-          <button
-            type="button"
-            onClick={handleSkip}
-            className="btn-tactile rounded-full border border-stone-300 bg-white px-3.5 py-1.5 text-xs font-bold text-stone-700 hover:border-stone-900 dark:border-zinc-700 dark:bg-zinc-900 dark:text-stone-200"
-          >
-            Salta
-          </button>
         </div>
 
-        <div className="w-full max-w-md">
-          {stageSvg}
-          <p className="mt-3 text-center font-mono text-[11px] font-semibold uppercase tracking-wider text-stone-500 dark:text-stone-400">
-            {STEP_LABELS[activeStep]}
-          </p>
-        </div>
-
-        <div className="flex w-full max-w-xs gap-1.5">
-          {STEP_LABELS.map((_, idx) => (
-            <div
-              key={idx}
-              className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-                idx <= activeStep
-                  ? 'bg-[#ff4f38]'
-                  : 'bg-stone-200 dark:bg-zinc-800'
-              }`}
-            />
-          ))}
-        </div>
-      </div>
-    );
-  }
-
-  return (
-    <div className="w-full rounded-3xl border border-stone-200 bg-white p-4 shadow-sm dark:border-zinc-800 dark:bg-zinc-900 sm:p-5">
-      <div className="mb-2 flex items-center justify-between gap-2">
-        <span className="font-mono text-[10px] font-bold uppercase tracking-widest text-stone-500 dark:text-stone-400">
-          {STEP_LABELS[activeStep]}
-        </span>
         <button
           type="button"
-          onClick={handleReplay}
-          aria-label="Rivedi animazione"
-          className={`inline-flex items-center gap-1 rounded-full border border-stone-200 px-2.5 py-1 text-[11px] font-semibold text-stone-600 transition hover:border-stone-400 hover:text-stone-900 dark:border-zinc-700 dark:text-stone-300 dark:hover:text-white ${
-            finished ? 'opacity-100' : 'opacity-70'
-          }`}
+          onClick={handleSkip}
+          className="btn-tactile rounded-full border border-stone-300/90 bg-white/90 px-4 py-1.5 text-xs font-semibold text-stone-700 backdrop-blur transition hover:border-stone-900 hover:text-stone-900 dark:border-zinc-700 dark:bg-zinc-900/90 dark:text-stone-200 dark:hover:border-stone-400"
         >
-          <RotateCcw className="h-3 w-3" />
-          Rivedi
+          Salta
         </button>
       </div>
 
-      {stageSvg}
+      {/* Center Stage: Crafted 3/4 Vector Scenes (Acts 1-3) + Crisp HTML Book Spread UI (Act 4) */}
+      <div className="relative mx-auto flex w-full max-w-2xl flex-1 items-center justify-center">
+        {/* Vector Stage for Acts 1, 2, 3 */}
+        <svg
+          viewBox="0 0 560 300"
+          aria-hidden="true"
+          className="rbi-svg-stage h-auto w-full overflow-visible"
+        >
+          <defs>
+            {/* Kraft Cardboard Dimensional Gradients */}
+            <linearGradient id="kraftFront" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#E6D5BE" />
+              <stop offset="100%" stopColor="#D3BC9E" />
+            </linearGradient>
+            <linearGradient id="kraftSide" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#C9AE8B" />
+              <stop offset="100%" stopColor="#B0936E" />
+            </linearGradient>
+            <linearGradient id="kraftInner" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#6D573E" />
+              <stop offset="100%" stopColor="#9A7E5B" />
+            </linearGradient>
+            <linearGradient id="kraftFlap" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#EFE3D1" />
+              <stop offset="100%" stopColor="#DFCBB0" />
+            </linearGradient>
 
-      <div className="mt-3 flex gap-1.5">
-        {STEP_LABELS.map((label, idx) => (
-          <div
-            key={label}
-            className={`h-1 flex-1 rounded-full transition-colors duration-300 ${
-              idx <= activeStep
-                ? 'bg-[#ff4f38]'
-                : 'bg-stone-200 dark:bg-zinc-800'
-            }`}
-          />
-        ))}
+            {/* Hardcover Book Gradient */}
+            <linearGradient id="bookCover" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#FF604A" />
+              <stop offset="100%" stopColor="#E03B24" />
+            </linearGradient>
+            <linearGradient id="bookSpine" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stopColor="#B82C19" />
+              <stop offset="100%" stopColor="#E03B24" />
+            </linearGradient>
+
+            {/* Studio Ground Shadow */}
+            <radialGradient id="studioShadow" cx="50%" cy="50%" r="50%">
+              <stop offset="0%" stopColor="#1C1917" stopOpacity="0.18" />
+              <stop offset="70%" stopColor="#1C1917" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="#1C1917" stopOpacity="0" />
+            </radialGradient>
+
+            {/* Modern Van Body Gradient */}
+            <linearGradient id="vanBody" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stopColor="#292524" />
+              <stop offset="100%" stopColor="#141210" />
+            </linearGradient>
+            <linearGradient id="vanGlass" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stopColor="#57534E" />
+              <stop offset="45%" stopColor="#292524" />
+              <stop offset="100%" stopColor="#1C1917" />
+            </linearGradient>
+          </defs>
+
+          {/* Editorial Ground Route Track */}
+          <g className="rbi-track">
+            <line
+              x1="72"
+              y1="232"
+              x2="488"
+              y2="232"
+              stroke="currentColor"
+              strokeOpacity="0.14"
+              strokeWidth="2"
+              strokeLinecap="round"
+            />
+            <line
+              x1="72"
+              y1="232"
+              x2="488"
+              y2="232"
+              className="rbi-route-line"
+              stroke="#ff4f38"
+              strokeWidth="2.5"
+              strokeLinecap="round"
+            />
+            <circle cx="72" cy="232" r="4.5" fill="#1C1917" />
+            <circle cx="488" cy="232" r="4.5" fill="#ff4f38" />
+          </g>
+
+          {/* ====== ACT 1: Hardcover Book descends into 3/4 Kraft Box & closes ====== */}
+          <g className="rbi-act1">
+            {/* Soft Studio Shadow */}
+            <ellipse cx="280" cy="232" rx="92" ry="13" fill="url(#studioShadow)" />
+
+            {/* Box Back Wall + Dark Interior Cavity */}
+            <polygon points="214,142 320,126 364,146 258,164" fill="url(#kraftInner)" />
+
+            {/* Hardcover Book sliding straight into the cavity */}
+            <g className="rbi-book-drop">
+              {/* Soft inner shadow behind book */}
+              <rect x="242" y="54" width="76" height="96" rx="5" fill="rgba(0,0,0,0.08)" transform="translate(4,6)" />
+              {/* Cream paper block right edge */}
+              <path d="M312 58 L322 64 L322 148 L312 142 Z" fill="#F4EFE6" stroke="#D6CCC2" strokeWidth="0.8" />
+              <line x1="316" y1="66" x2="316" y2="142" stroke="#D6CCC2" strokeWidth="0.7" />
+              <line x1="319" y1="67" x2="319" y2="144" stroke="#D6CCC2" strokeWidth="0.7" />
+              {/* Spine */}
+              <rect x="242" y="54" width="12" height="96" rx="3" fill="url(#bookSpine)" />
+              {/* Front Cover */}
+              <rect x="250" y="54" width="66" height="96" rx="4" fill="url(#bookCover)" />
+              {/* Editorial debossed frame & emblem */}
+              <rect
+                x="258"
+                y="64"
+                width="50"
+                height="76"
+                rx="2.5"
+                fill="none"
+                stroke="rgba(255,255,255,0.45)"
+                strokeWidth="1.2"
+              />
+              <rect x="266" y="80" width="34" height="3" rx="1.5" fill="rgba(255,255,255,0.9)" />
+              <rect x="271" y="88" width="24" height="2" rx="1" fill="rgba(255,255,255,0.65)" />
+              <circle cx="283" cy="116" r="10" fill="rgba(255,255,255,0.18)" />
+              <path
+                d="M279 116 L283 112 L287 116 M283 112 L283 120"
+                stroke="#FFFFFF"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+            </g>
+
+            {/* Box Front Face (3/4 Perspective) */}
+            <polygon points="214,142 296,160 296,228 214,208" fill="url(#kraftFront)" stroke="#1C1917" strokeWidth="1.5" strokeLinejoin="round" />
+            {/* Box Side Face (Shaded Right Plane) */}
+            <polygon points="296,160 364,146 364,212 296,228" fill="url(#kraftSide)" stroke="#1C1917" strokeWidth="1.5" strokeLinejoin="round" />
+
+            {/* Crisp Printed Brand Badge on Front Face */}
+            <g transform="translate(226, 174) skewY(12)">
+              <rect x="0" y="0" width="16" height="16" rx="3.5" fill="#1C1917" />
+              <path
+                d="M4.5 9.5 L8 6 L11.5 9.5 M8 6 L8 12"
+                stroke="#FAF8F5"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <text
+                x="21"
+                y="11"
+                fontSize="8.5"
+                fontWeight="800"
+                fill="#1C1917"
+                fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                letterSpacing="0.5"
+              >
+                REBOOK
+              </text>
+            </g>
+
+            {/* Folding Top Flaps (smoothly close over cavity) */}
+            <g className="rbi-flap-a">
+              <polygon
+                points="214,142 296,160 318,136 238,118"
+                fill="url(#kraftFlap)"
+                stroke="#1C1917"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+            </g>
+            <g className="rbi-flap-b">
+              <polygon
+                points="296,160 364,146 340,122 274,136"
+                fill="#DFCBB0"
+                stroke="#1C1917"
+                strokeWidth="1.4"
+                strokeLinejoin="round"
+              />
+            </g>
+
+            {/* Crisp Orange Tape Seal */}
+            <g className="rbi-seal">
+              <polygon
+                points="250,150 264,153 332,139 318,136"
+                fill="#ff4f38"
+              />
+              <polygon
+                points="250,150 264,153 264,173 250,170"
+                fill="#E03B24"
+              />
+            </g>
+          </g>
+
+          {/* ====== ACT 2: Sleek Modern Electric Delivery Van ====== */}
+          <g className="rbi-act2">
+            {/* Moving ground shadow */}
+            <ellipse cx="145" cy="232" rx="88" ry="10" fill="url(#studioShadow)" />
+
+            {/* Subtle editorial speed dashes */}
+            <line x1="22" y1="184" x2="52" y2="184" stroke="#ff4f38" strokeWidth="2.5" strokeLinecap="round" className="rbi-speed-1" />
+            <line x1="10" y1="196" x2="46" y2="196" stroke="#1C1917" strokeOpacity="0.25" strokeWidth="2" strokeLinecap="round" className="rbi-speed-2" />
+
+            {/* Van Chassis + Smooth Aerodynamic Cab */}
+            <path
+              d="M66 150 C66 142, 72 136, 80 136 L176 136 C183 136, 189 140, 193 146 L216 172 C222 178, 224 185, 224 193 L224 212 C224 217, 220 220, 215 220 L74 220 C69 220, 66 216, 66 211 Z"
+              fill="url(#vanBody)"
+            />
+            {/* Crisp Cargo Door Panel Seam */}
+            <line x1="164" y1="138" x2="164" y2="218" stroke="rgba(255,255,255,0.12)" strokeWidth="1.2" />
+
+            {/* Panoramic Windshield with subtle diagonal reflection */}
+            <path
+              d="M172 146 L186 146 C190 146, 193 148, 196 152 L210 170 L172 170 Z"
+              fill="url(#vanGlass)"
+            />
+            <polygon points="178,146 184,146 178,170 173,170" fill="rgba(255,255,255,0.16)" />
+
+            {/* Brand Beltline + Cargo Wordmark */}
+            <rect x="66" y="196" width="158" height="4.5" fill="#ff4f38" />
+            <text
+              x="82"
+              y="174"
+              fontSize="13"
+              fontWeight="800"
+              fill="#FAF8F5"
+              fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+              letterSpacing="1.6"
+            >
+              REBOOK
+            </text>
+            <text
+              x="82"
+              y="186"
+              fontSize="7"
+              fontWeight="600"
+              fill="rgba(250,248,245,0.58)"
+              fontFamily="'JetBrains Mono', monospace"
+              letterSpacing="1.1"
+            >
+              PIEGO DI LIBRI
+            </text>
+
+            {/* Headlight Accent */}
+            <rect x="218" y="186" width="6" height="5" rx="2" fill="#FEF3C7" />
+
+            {/* Recessed Wheel Arches */}
+            <circle cx="104" cy="218" r="19" fill="#0B0B0D" />
+            <circle cx="192" cy="218" r="19" fill="#0B0B0D" />
+
+            {/* Back Wheel */}
+            <g className="rbi-wheel-l">
+              <circle cx="104" cy="218" r="14.5" fill="#292524" stroke="#FAF8F5" strokeWidth="2.5" />
+              <circle cx="104" cy="218" r="5" fill="#ff4f38" />
+              <line x1="104" y1="205" x2="104" y2="231" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+              <line x1="91" y1="218" x2="117" y2="218" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+            </g>
+
+            {/* Front Wheel */}
+            <g className="rbi-wheel-r">
+              <circle cx="192" cy="218" r="14.5" fill="#292524" stroke="#FAF8F5" strokeWidth="2.5" />
+              <circle cx="192" cy="218" r="5" fill="#ff4f38" />
+              <line x1="192" y1="205" x2="192" y2="231" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+              <line x1="179" y1="218" x2="205" y2="218" stroke="rgba(255,255,255,0.22)" strokeWidth="1.5" />
+            </g>
+          </g>
+
+          {/* ====== ACT 3: Box arrives at destination, opens & book lifts out ====== */}
+          <g className="rbi-act3">
+            <ellipse cx="280" cy="232" rx="92" ry="13" fill="url(#studioShadow)" />
+
+            {/* Cavity */}
+            <polygon points="214,142 320,126 364,146 258,164" fill="url(#kraftInner)" />
+
+            {/* Hardcover Book rising upward smoothly */}
+            <g className="rbi-book-rise">
+              <path d="M312 58 L322 64 L322 148 L312 142 Z" fill="#F4EFE6" stroke="#D6CCC2" strokeWidth="0.8" />
+              <rect x="242" y="54" width="12" height="96" rx="3" fill="url(#bookSpine)" />
+              <rect x="250" y="54" width="66" height="96" rx="4" fill="url(#bookCover)" />
+              <rect
+                x="258"
+                y="64"
+                width="50"
+                height="76"
+                rx="2.5"
+                fill="none"
+                stroke="rgba(255,255,255,0.45)"
+                strokeWidth="1.2"
+              />
+              <rect x="266" y="80" width="34" height="3" rx="1.5" fill="rgba(255,255,255,0.9)" />
+              <rect x="271" y="88" width="24" height="2" rx="1" fill="rgba(255,255,255,0.65)" />
+            </g>
+
+            {/* Box Front & Side */}
+            <polygon points="214,142 296,160 296,228 214,208" fill="url(#kraftFront)" stroke="#1C1917" strokeWidth="1.5" strokeLinejoin="round" />
+            <polygon points="296,160 364,146 364,212 296,228" fill="url(#kraftSide)" stroke="#1C1917" strokeWidth="1.5" strokeLinejoin="round" />
+
+            <g transform="translate(226, 174) skewY(12)">
+              <rect x="0" y="0" width="16" height="16" rx="3.5" fill="#1C1917" />
+              <path
+                d="M4.5 9.5 L8 6 L11.5 9.5 M8 6 L8 12"
+                stroke="#FAF8F5"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+                fill="none"
+              />
+              <text
+                x="21"
+                y="11"
+                fontSize="8.5"
+                fontWeight="800"
+                fill="#1C1917"
+                fontFamily="'Plus Jakarta Sans', system-ui, sans-serif"
+                letterSpacing="0.5"
+              >
+                REBOOK
+              </text>
+            </g>
+
+            {/* Opening Flaps */}
+            <g className="rbi-act3-flap-l">
+              <polygon points="214,142 296,160 274,116 196,104" fill="url(#kraftFlap)" stroke="#1C1917" strokeWidth="1.4" strokeLinejoin="round" />
+            </g>
+            <g className="rbi-act3-flap-r">
+              <polygon points="296,160 364,146 382,106 314,116" fill="#DFCBB0" stroke="#1C1917" strokeWidth="1.4" strokeLinejoin="round" />
+            </g>
+          </g>
+        </svg>
+
+        {/* ====== ACT 4: Crisp High-DPI Open Book Spread revealing the REAL App UI ====== */}
+        <div className="rbi-act4-card absolute inset-x-0 mx-auto w-full max-w-xl px-1">
+          <div className="overflow-hidden rounded-2xl border border-stone-300/90 bg-white shadow-[0_24px_60px_-20px_rgba(28,25,23,0.28)] dark:border-zinc-700 dark:bg-zinc-900">
+            <div className="grid grid-cols-1 sm:grid-cols-2">
+              {/* Left Book Page */}
+              <div className="border-b border-stone-200/80 bg-[#FAF8F5] p-4 dark:border-zinc-800 dark:bg-zinc-900/90 sm:border-b-0 sm:border-r">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-1.5">
+                    <span className="flex h-5 w-5 items-center justify-center rounded bg-stone-900 text-white dark:bg-[#ff4f38]">
+                      <BookOpen className="h-3 w-3" />
+                    </span>
+                    <span className="font-serif text-base text-stone-900 dark:text-white">
+                      Rebook<span className="italic text-[#ff4f38]">Market</span>
+                    </span>
+                  </div>
+                  <span className="rounded-full bg-emerald-100 px-2 py-0.5 font-mono text-[10px] font-bold text-emerald-800">
+                    -50%
+                  </span>
+                </div>
+
+                <div className="mt-3 flex gap-1.5">
+                  <span className="rounded-full bg-stone-900 px-2.5 py-0.5 text-[10px] font-bold text-white dark:bg-[#ff4f38]">
+                    Tutti
+                  </span>
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-stone-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-stone-300">
+                    Scolastica
+                  </span>
+                  <span className="rounded-full border border-stone-200 bg-white px-2.5 py-0.5 text-[10px] font-semibold text-stone-600 dark:border-zinc-700 dark:bg-zinc-800 dark:text-stone-300">
+                    Università
+                  </span>
+                </div>
+
+                <div className="mt-3 rounded-xl border border-stone-200 bg-white p-3 dark:border-zinc-700 dark:bg-zinc-800">
+                  <div className="flex items-start gap-2.5">
+                    <div className="h-14 w-10 shrink-0 rounded bg-stone-900 p-1.5">
+                      <div className="h-1 w-full rounded bg-[#ff4f38]" />
+                      <div className="mt-1.5 h-1 w-3/4 rounded bg-stone-500" />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate font-serif text-base leading-tight text-stone-900 dark:text-white">
+                        Analisi Matematica 1
+                      </p>
+                      <p className="text-[10px] text-stone-500 dark:text-stone-400">
+                        Zanichelli · Ottimo stato
+                      </p>
+                      <p className="mt-1 font-mono text-sm font-bold text-stone-900 dark:text-white">
+                        €22,00{' '}
+                        <span className="text-[10px] font-normal text-stone-400 line-through">
+                          €44,00
+                        </span>
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Right Book Page */}
+              <div className="hidden flex-col justify-between bg-white p-4 dark:bg-zinc-950/60 sm:flex">
+                <div className="flex items-center gap-2 rounded-xl border border-stone-200/80 bg-[#FAF8F5] px-2.5 py-2 dark:border-zinc-800 dark:bg-zinc-900">
+                  <ShieldCheck className="h-4 w-4 shrink-0 text-emerald-600" />
+                  <div className="min-w-0">
+                    <p className="flex items-center gap-1 text-[11px] font-bold text-stone-900 dark:text-white">
+                      Privati &amp; Librerie
+                      <BadgeCheck className="h-3 w-3 text-indigo-600" />
+                    </p>
+                    <p className="text-[10px] text-stone-500 dark:text-stone-400">
+                      Piego di Libri · Scambio a mano
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-2.5 space-y-2">
+                  <div className="flex items-center justify-between rounded-xl border border-stone-100 bg-[#FAF8F5] px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-stone-900 dark:text-white">
+                        Matematica.blu 2.0
+                      </p>
+                      <p className="font-mono text-[10px] text-stone-400">ISBN verificato</p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-emerald-700 dark:text-emerald-400">
+                      €18,50
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between rounded-xl border border-stone-100 bg-[#FAF8F5] px-3 py-2 dark:border-zinc-800 dark:bg-zinc-900">
+                    <div className="min-w-0">
+                      <p className="truncate text-xs font-bold text-stone-900 dark:text-white">
+                        Il nome della rosa
+                      </p>
+                      <p className="text-[10px] text-stone-400">Come nuovo · Bompiani</p>
+                    </div>
+                    <span className="font-mono text-xs font-bold text-stone-900 dark:text-white">
+                      €9,00
+                    </span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Bottom Minimal Progress & Step Label */}
+      <div className="mx-auto w-full max-w-sm text-center">
+        <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.18em] text-stone-500 dark:text-stone-400">
+          {ACTS[actIndex].label}
+        </p>
+        <div className="mt-3 h-[2px] w-full overflow-hidden rounded-full bg-stone-200 dark:bg-zinc-800">
+          <div className="rbi-progress-fill h-full bg-[#ff4f38]" />
+        </div>
       </div>
     </div>
   );

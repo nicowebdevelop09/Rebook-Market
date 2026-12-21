@@ -19,20 +19,18 @@ import { CookieBanner } from './components/CookieBanner';
 import { SupportFaqDrawer } from './components/SupportFaqDrawer';
 import { RebookStoryAnimation } from './components/RebookStoryAnimation';
 
-const SPLASH_SESSION_KEY = 'rebook_splash_seen_v1';
+const SPLASH_SESSION_KEY = 'rebook_intro_seen_v2';
 
 const MainShell: React.FC = () => {
   const { activePage, setActivePage, toastMessage } = useApp();
   const [showSplash, setShowSplash] = useState<boolean>(() => {
     try {
-      return (
-        Capacitor.isNativePlatform() &&
-        sessionStorage.getItem(SPLASH_SESSION_KEY) !== '1'
-      );
+      return sessionStorage.getItem(SPLASH_SESSION_KEY) !== '1';
     } catch {
       return false;
     }
   });
+  const [introReplayKey, setIntroReplayKey] = useState(0);
 
   const handleSplashComplete = () => {
     try {
@@ -41,6 +39,11 @@ const MainShell: React.FC = () => {
       // ignore storage errors
     }
     setShowSplash(false);
+  };
+
+  const handleReplayIntro = () => {
+    setIntroReplayKey((k) => k + 1);
+    setShowSplash(true);
   };
   const [isNotFound, setIsNotFound] = useState<boolean>(() => {
     const path = window.location.pathname.replace(/\/+$/, '');
@@ -87,7 +90,8 @@ const MainShell: React.FC = () => {
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
       {showSplash && (
         <RebookStoryAnimation
-          variant="splash"
+          key={introReplayKey}
+          isNative={Capacitor.isNativePlatform()}
           onComplete={handleSplashComplete}
         />
       )}
@@ -179,6 +183,13 @@ const MainShell: React.FC = () => {
               className="font-semibold hover:text-brand-600 dark:hover:text-brand-400"
             >
               Preferenze Cookie
+            </button>
+            <button
+              type="button"
+              onClick={handleReplayIntro}
+              className="font-semibold hover:text-brand-600 dark:hover:text-brand-400"
+            >
+              Rivedi intro
             </button>
           </div>
         </div>

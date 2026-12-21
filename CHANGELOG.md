@@ -1,5 +1,10 @@
 # Changelog – Rebook Market
 
+## 1.9
+- Animazione iniziale spostata **a schermo intero all'apertura** sia sul sito web che sull'APK Capacitor (rimossa dal lato destro della Home), con tasto discreto **"Salta"** e voce **"Rivedi intro"** nel footer
+- Grafica completamente ridisegnata in qualità editoriale: libro cartonato con ombre e bordo pagine, scatola kraft 3/4 con logo **Rebook** e nastro arancione, furgone elettrico moderno con ruote a raggi e cristallo riflesso, e apertura finale su una **vera card HTML/Tailwind nitida** dell'interfaccia dell'app
+- Supporto completo a `prefers-reduced-motion`, safe-area Android e chiusura fluida non bloccante
+
 ## 1.8
 - Nuova animazione narrativa in 4 atti (libro riposto nella scatola Rebook Market → furgone essenziale sul percorso → apertura scatola ed estrazione libro → pagine che rivelano l'app con annunci, prezzi e filtri)
 - Variante **Header Hero** (`variant="hero"`, ~3.0s) integrata nella Home (visibile anche su mobile, compatta, con pulsante "Rivedi" e CTAs sempre cliccabili subito)
