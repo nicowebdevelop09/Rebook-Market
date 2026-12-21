@@ -295,3 +295,192 @@ select:focus {
     transform: none;
   }
 }
+
+/* ==========================================================
+   v1.8 — Animazione narrativa Rebook Market (4 atti)
+   Curva editoriale sobria: cubic-bezier(0.22, 1, 0.36, 1)
+   ========================================================== */
+.rbs-duration-splash {
+  --rbs-dur: 2.3s;
+}
+.rbs-duration-hero {
+  --rbs-dur: 3s;
+}
+.rbs-stage {
+  --rbs-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: block;
+}
+
+.rbs-route-progress {
+  stroke-dasharray: 332;
+  stroke-dashoffset: 332;
+  animation: rbs-route-draw var(--rbs-dur) var(--rbs-ease) forwards;
+}
+
+.rbs-act1-person,
+.rbs-act1-box {
+  animation: rbs-act1-vis var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-act1-arm {
+  transform-origin: 82px 138px;
+  animation: rbs-arm-drop var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-act1-book {
+  animation: rbs-book-in var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-flap-left {
+  transform-origin: 98px 144px;
+  animation: rbs-flap-close-l var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-flap-right {
+  transform-origin: 164px 144px;
+  animation: rbs-flap-close-r var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-tape {
+  transform-origin: 131px 142px;
+  animation: rbs-tape-seal var(--rbs-dur) var(--rbs-ease) forwards;
+}
+
+.rbs-act2-van {
+  opacity: 0;
+  animation: rbs-van-drive var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-wheel-back {
+  transform-origin: 92px 184px;
+  animation: rbs-wheel-spin var(--rbs-dur) linear forwards;
+}
+.rbs-wheel-front {
+  transform-origin: 152px 184px;
+  animation: rbs-wheel-spin var(--rbs-dur) linear forwards;
+}
+
+.rbs-act3-box {
+  opacity: 0;
+  animation: rbs-act3-box-vis var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-act3-flap-l {
+  transform-origin: 177px 144px;
+  animation: rbs-act3-flap-open-l var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-act3-flap-r {
+  transform-origin: 243px 144px;
+  animation: rbs-act3-flap-open-r var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-act3-book {
+  opacity: 0;
+  animation: rbs-book-out var(--rbs-dur) var(--rbs-ease) forwards;
+}
+
+.rbs-act4-reveal {
+  opacity: 0;
+  transform-origin: 210px 105px;
+  animation: rbs-book-open var(--rbs-dur) var(--rbs-ease) forwards;
+}
+.rbs-ui-content {
+  opacity: 0;
+  animation: rbs-ui-in var(--rbs-dur) var(--rbs-ease) forwards;
+}
+
+/* Keyframes sincronizzati sui 4 atti (0-25%, 25-56%, 56-77%, 77-100%) */
+@keyframes rbs-route-draw {
+  0%, 24% { stroke-dashoffset: 332; opacity: 0.4; }
+  56%, 100% { stroke-dashoffset: 0; opacity: 1; }
+}
+
+@keyframes rbs-act1-vis {
+  0%, 22% { opacity: 1; transform: translateY(0); }
+  28%, 100% { opacity: 0; transform: translateY(-4px); }
+}
+
+@keyframes rbs-arm-drop {
+  0% { transform: rotate(-16deg); }
+  12% { transform: rotate(8deg); }
+  24%, 100% { transform: rotate(-4deg); }
+}
+
+@keyframes rbs-book-in {
+  0% { opacity: 1; transform: translate(0, -10px); }
+  12% { opacity: 1; transform: translate(12px, 34px); }
+  15%, 100% { opacity: 0; transform: translate(12px, 40px); }
+}
+
+@keyframes rbs-flap-close-l {
+  0%, 12% { transform: rotate(-28deg); }
+  20%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes rbs-flap-close-r {
+  0%, 12% { transform: rotate(28deg); }
+  20%, 100% { transform: rotate(0deg); }
+}
+
+@keyframes rbs-tape-seal {
+  0%, 17% { opacity: 0; transform: scaleY(0); }
+  22%, 100% { opacity: 1; transform: scaleY(1); }
+}
+
+@keyframes rbs-van-drive {
+  0%, 24% { opacity: 0; transform: translateX(-32px); }
+  29% { opacity: 1; transform: translateX(-18px); }
+  54% { opacity: 1; transform: translateX(170px); }
+  59%, 100% { opacity: 0; transform: translateX(186px); }
+}
+
+@keyframes rbs-wheel-spin {
+  0%, 25% { transform: rotate(0deg); }
+  56%, 100% { transform: rotate(540deg); }
+}
+
+@keyframes rbs-act3-box-vis {
+  0%, 54% { opacity: 0; transform: translateY(8px); }
+  60%, 73% { opacity: 1; transform: translateY(0); }
+  79%, 100% { opacity: 0; transform: translateY(6px); }
+}
+
+@keyframes rbs-act3-flap-open-l {
+  0%, 59% { transform: rotate(42deg); }
+  67%, 100% { transform: rotate(-20deg); }
+}
+
+@keyframes rbs-act3-flap-open-r {
+  0%, 59% { transform: rotate(-42deg); }
+  67%, 100% { transform: rotate(20deg); }
+}
+
+@keyframes rbs-book-out {
+  0%, 60% { opacity: 0; transform: translateY(24px); }
+  68%, 75% { opacity: 1; transform: translateY(-6px); }
+  79%, 100% { opacity: 0; transform: translateY(-10px) scale(1.06); }
+}
+
+@keyframes rbs-book-open {
+  0%, 74% { opacity: 0; transform: scaleX(0.35) scaleY(0.92); }
+  84%, 100% { opacity: 1; transform: scaleX(1) scaleY(1); }
+}
+
+@keyframes rbs-ui-in {
+  0%, 80% { opacity: 0; transform: translateY(6px); }
+  90%, 100% { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rbs-act1-person,
+  .rbs-act1-box,
+  .rbs-act1-book,
+  .rbs-act2-van,
+  .rbs-act3-box,
+  .rbs-act3-book {
+    opacity: 0 !important;
+    animation: none !important;
+  }
+  .rbs-route-progress {
+    stroke-dashoffset: 0 !important;
+    animation: none !important;
+  }
+  .rbs-act4-reveal,
+  .rbs-ui-content {
+    opacity: 1 !important;
+    transform: none !important;
+    animation: none !important;
+  }
+}

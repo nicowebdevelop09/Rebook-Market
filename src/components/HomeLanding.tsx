@@ -18,6 +18,7 @@ import {
 import { useApp } from '../context/AppContext';
 import { BookCategory, Listing } from '../types';
 import { Reveal } from './Reveal';
+import { RebookStoryAnimation } from './RebookStoryAnimation';
 
 const KINETIC_WORDS = ['scolastici.', 'universitari.', 'di narrativa.', 'introdotti al 50%.'];
 
@@ -301,59 +302,9 @@ export const HomeLanding: React.FC = () => {
             </div>
           </div>
 
-          {/* Right: Interactive Floating 3D Book Stage */}
-          <div className="relative hidden min-h-[370px] items-center justify-center lg:col-span-5 lg:flex">
-            {/* Back Floating Card */}
-            <div className="animate-float-reverse absolute right-2 top-3 w-56 rounded-2xl border border-stone-200/90 bg-white/95 p-4 shadow-xl backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95">
-              <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-stone-400">
-                <span>ISBN Auto-Fill</span>
-                <span className="rounded bg-emerald-100 px-1.5 py-0.5 font-mono text-emerald-800">
-                  -50%
-                </span>
-              </div>
-              <p className="mt-2 font-serif text-xl text-stone-900 dark:text-white">
-                Analisi Matematica 1
-              </p>
-              <p className="text-[11px] text-stone-500">Zanichelli • Università</p>
-              <div className="mt-3 flex items-baseline justify-between border-t border-stone-100 pt-2 dark:border-zinc-800">
-                <span className="font-mono text-base font-bold text-brand-600">€22,00</span>
-                <span className="font-mono text-[11px] text-stone-400 line-through">€44,00</span>
-              </div>
-            </div>
-
-            {/* Front Hero Tactile Book Card */}
-            <div
-              onClick={() => openListingsWithFilter({ query: '' })}
-              className="animate-float-slow group relative z-10 mt-12 w-72 cursor-pointer rounded-3xl border border-stone-200 bg-white p-5 shadow-2xl transition-transform duration-300 hover:scale-[1.03] dark:border-zinc-700 dark:bg-zinc-900"
-            >
-              <div className="flex aspect-[4/3] flex-col justify-between rounded-2xl bg-stone-900 p-5 text-white dark:bg-zinc-950">
-                <div className="flex items-center justify-between">
-                  <span className="rounded-full bg-brand-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider">
-                    Scolastica &amp; Varia
-                  </span>
-                  <BookOpen className="h-4 w-4 text-stone-400" />
-                </div>
-                <div>
-                  <p className="font-serif text-3xl leading-none">
-                    Ogni libro trova il suo prossimo lettore.
-                  </p>
-                  <p className="mt-2 font-mono text-[10px] text-stone-400">
-                    PIEGHI DI LIBRI • ESCROW PROTETTO
-                  </p>
-                </div>
-              </div>
-              <div className="mt-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <span className="h-2.5 w-2.5 rounded-full bg-emerald-500" />
-                  <span className="text-xs font-bold text-stone-800 dark:text-stone-200">
-                    {availableListings.length} annunci online
-                  </span>
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-bold text-brand-600 group-hover:translate-x-0.5 transition">
-                  Sfoglia <ArrowRight className="h-3.5 w-3.5" />
-                </span>
-              </div>
-            </div>
+          {/* Right: Animazione editoriale 4 atti (visibile su desktop e mobile, compatta e non bloccante) */}
+          <div className="lg:col-span-5">
+            <RebookStoryAnimation variant="hero" />
           </div>
         </div>
       </section>

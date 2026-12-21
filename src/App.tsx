@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { Capacitor } from '@capacitor/core';
 import { ArrowUp, CheckCircle2, WifiOff } from 'lucide-react';
 import { AppProvider, useApp } from './context/AppContext';
 import { Navbar } from './components/Navbar';
@@ -16,9 +17,31 @@ import { SubscriptionsModal } from './components/SubscriptionsModal';
 import { NotFound } from './components/NotFound';
 import { CookieBanner } from './components/CookieBanner';
 import { SupportFaqDrawer } from './components/SupportFaqDrawer';
+import { RebookStoryAnimation } from './components/RebookStoryAnimation';
+
+const SPLASH_SESSION_KEY = 'rebook_splash_seen_v1';
 
 const MainShell: React.FC = () => {
   const { activePage, setActivePage, toastMessage } = useApp();
+  const [showSplash, setShowSplash] = useState<boolean>(() => {
+    try {
+      return (
+        Capacitor.isNativePlatform() &&
+        sessionStorage.getItem(SPLASH_SESSION_KEY) !== '1'
+      );
+    } catch {
+      return false;
+    }
+  });
+
+  const handleSplashComplete = () => {
+    try {
+      sessionStorage.setItem(SPLASH_SESSION_KEY, '1');
+    } catch {
+      // ignore storage errors
+    }
+    setShowSplash(false);
+  };
   const [isNotFound, setIsNotFound] = useState<boolean>(() => {
     const path = window.location.pathname.replace(/\/+$/, '');
     return path !== '' && path !== '/index.html';
@@ -62,6 +85,12 @@ const MainShell: React.FC = () => {
 
   return (
     <div className="flex min-h-screen flex-col bg-slate-50 text-slate-900 transition-colors dark:bg-slate-950 dark:text-slate-100">
+      {showSplash && (
+        <RebookStoryAnimation
+          variant="splash"
+          onComplete={handleSplashComplete}
+        />
+      )}
       {/* Skip to content link (WCAG 2.1 Accessibility) */}
       <a
         href="#main-content"

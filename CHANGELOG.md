@@ -1,5 +1,10 @@
 # Changelog – Rebook Market
 
+## 1.8
+- Nuova animazione narrativa in 4 atti (libro riposto nella scatola Rebook Market → furgone essenziale sul percorso → apertura scatola ed estrazione libro → pagine che rivelano l'app con annunci, prezzi e filtri)
+- Variante **Header Hero** (`variant="hero"`, ~3.0s) integrata nella Home (visibile anche su mobile, compatta, con pulsante "Rivedi" e CTAs sempre cliccabili subito)
+- Variante **Apertura APK Capacitor** (`variant="splash"`, ~2.3s) in `App.tsx`, visibile solo su app nativa al primo avvio di sessione, con safe-area, pulsante "Salta" e rispetto di `prefers-reduced-motion`
+
 ## 1.7
 - Anteprima di condivisione del link (titolo, descrizione e logo dell'app su WhatsApp, Telegram, Facebook, LinkedIn, X): logo quadrato 512 px in og-image.png e tag in index.html
 - Corretti indirizzi sbagliati (https://web.app) in canonical, og:url, robots.txt e sitemap.xml
